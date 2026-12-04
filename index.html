@@ -1,74 +1,53 @@
 <!--
 ================================================================================
-  FINAL FANTASY XII — GAMBITS SYSTEM (SINGLE-FILE RESPONSIVE WEB APPLICATION)
+  GAMBITS SYSTEM — SINGLE-FILE RESPONSIVE WEB APPLICATION
   README & ARCHITECTURAL DOCUMENTATION FOR DEVELOPERS AND AI AGENTS
 ================================================================================
 
 1. PROJECT OVERVIEW
-   A streamlined, responsive Final Fantasy XII (FFXII) Gambits System builder
-   engineered as a single self-contained HTML file using Tailwind CSS and
-   vanilla JavaScript. Users can configure up to 12 Gambit rows, toggle
-   individual rows ON/OFF, reorder rows, and pair valid FFXII Targets,
-   Conditions, and categorized Actions.
+   A streamlined, responsive Final Fantasy XII-inspired Gambits System builder
+   engineered as a single self-contained HTML file (`index.html`) using Tailwind
+   CSS and vanilla JavaScript. Users can configure up to 12 Gambit rows, toggle
+   individual rows ON/OFF, reorder priority slots, pair valid Targets,
+   Conditions, and categorized Actions, persist work automatically in
+   localStorage, and share/load portable `GMB1:` Save Codes across devices.
 
-2. CORE DESIGN & SCOPE CONSTRAINTS (STRICTLY ENFORCED)
-   Future contributors and AI assistants MUST preserve these explicit constraints:
-   - NO Character Names or Party Rosters (e.g., no Vaan, Ashe, Fran, etc.).
-   - NO Character Portraits or L1/R1 character switcher headers.
-   - NO Tactical Presets or role templates.
-   - NO Battle Logic Simulator or trap debugger.
-   - NO "Copy Text" or clipboard export buttons.
-   - NO Slot Counter Badges (e.g., "4 / 12 Slots").
-   - NO "Priority Rules" or "Top-to-Bottom" instructional subtitles.
-   - Single-File Mandate: All HTML markup, custom CSS, and JavaScript must
-     remain consolidated inside this single `index.html` file.
+2. CORE DESIGN & SCOPE CONSTRAINTS
+   - Single-File Mandate: All HTML markup, custom CSS, and JavaScript remain
+     consolidated inside `index.html` with zero external asset dependencies
+     beyond Tailwind CSS CDN and Google Fonts (`Inter`).
+   - Clean UI Scope: Displays only the "Gambits System" header and tactile
+     slot/save toolbar (`+ Add Slot`, `Save/Load`, `Clear All`). No character
+     names, portraits, presets, simulators, or instructional subtitles.
 
-3. VISUAL & ART DIRECTION TOKENS (FFXII MENU AESTHETIC + TACTILE AFFORDANCES)
-   - Atmosphere & Background: Deep smoky slate-charcoal radial vignette
-     (`#12171e` outer edge to `#2d3a49` center glow) with a dark top header bar
-     displaying "Gambits System" in clean crisp Inter typography with dark drop
-     shadows.
-   - Tactile Pop-Out Interactive Controls:
-       * Dropdown Selectors (`Target`, `Condition`, `Action`): Wrapped inside
-         raised, beveled dark-slate pill wells (`.ffxii-select-well`) with
-         light-catching borders, bottom depth bevels, visible downward carets
-         (`▾`), hover elevation (`translateY(-1px)`), and warm gold focus glow.
-       * `ON`/`OFF` Toggle Pills & Toolbar/Row Keycaps: Raised 3D metallic and
-         beveled surfaces (`.ffxii-toggle-pill`, `.ffxii-keycap`,
-         `.ffxii-btn-primary`, `.ffxii-btn-danger`) featuring top specular
-         highlights, depth shadows, hover lift, and tactile `:active` press
-         depression.
-   - Responsive Split Glossy Capsule Pills:
-       * Desktop (`min-width: 720px`): Classic horizontal two-part cylindrical
-         capsule bar (Left ~62% `Target : Condition`, Right ~38% `▶ Action`)
-         accompanied by the classic white gloved-hand selection pointer on row
-         hover/focus.
-       * Smartphone (`max-width: 719px`): Stacks into a three-tier touch-friendly
-         capsule card (Tier 1: embossed slot number, `ON`/`OFF` pill, and
-         `36px × 36px` `▲`/`▼`/`×` buttons; Tier 2: full-width `Target : Condition`
-         pill; Tier 3: full-width `▶ Action` pill). Uses `16px` select font-size
-         to prevent iOS Safari auto-zoom on tap, and hides the left floating
-         gloved-hand pointer to maximize screen width.
-   - Color-Coded Target Affiliation:
-       * `Ally` & `Self` targets use Cerulean Steel-Blue gradients (`.capsule-ally`).
-       * `Foe` targets use Warm Terracotta-Copper gradients (`.capsule-foe`).
+3. VISUAL & ART DIRECTION TOKENS
+   - Atmosphere: Deep smoky slate-charcoal radial vignette (`#12171e` outer edge
+     to `#2d3a49` center illumination) with a dark top header bar, subtle
+     gold-silver trim, and crisp dark text drop shadows.
+   - Glossy Split Capsule Pills:
+       * `Ally` & `Self` targets use Cerulean Steel-Blue metallic gradients.
+       * `Foe` targets use Warm Terracotta-Copper metallic gradients.
+   - Pop-Out Tactile Controls:
+       * Every `<select>` dropdown (`Target`, `Condition`, `Action`) sits inside
+         a raised, beveled dark-slate pill well with a light-catching border,
+         downward caret (`▾`), hover elevation, and warm gold focus glow.
+       * `ON`/`OFF` pills, `▲`/`▼`/`×` keycaps, and toolbar buttons feature
+         3D specular top edges, depth shadows, and `:active` press depression.
+   - Responsive Breakpoints:
+       * Smartphone (`< 720px`): Three-tier stacked capsule card with `36px x 36px`
+         minimum touch targets and `16px` select/input font-size to prevent iOS
+         Safari auto-zoom.
+       * Desktop PC (`>= 720px`): Classic horizontal split capsule bar (`62%`
+         left Target/Condition segment, `38%` right Action segment) with a
+         floating white gloved-hand pointer on row hover/focus.
 
-4. ARCHITECTURE & DATA MODEL
-   - `TARGET_CONDITIONS`: Dictionary mapping each Target (`Ally`, `Foe`, `Self`)
-     to its array of valid FFXII conditional triggers. Changing a row's Target
-     automatically resets its Condition to the first valid option for that Target.
-   - `ACTION_CATEGORIES`: Dictionary grouping FFXII actions into `<optgroup>`
-     sections (`Attack`, `Magicks`, `Technicks`, `Items`).
-   - `gambits`: In-memory state array of up to 12 Gambit slot objects:
-     `{ enabled: boolean, target: 'Ally'|'Foe'|'Self', condition: string, action: string }`.
-     Initialized with 4 classic FFXII defaults so the UI renders populated
-     immediately upon load.
-
-5. STATE & RENDERING LIFECYCLE
-   - Declarative full-list re-render via `renderGambitList()`, invoked safely
-     upon DOM readiness (`DOMContentLoaded` / immediate fallback) and on every
-     user state mutation (`addSlot`, `deleteSlot`, `toggleSlot`, `moveSlot`,
-     `updateSlotTarget`, `updateSlotCondition`, `updateSlotAction`, `clearAll`).
+4. PERSISTENCE & PORTABLE `GMB1:` SAVE CODE ARCHITECTURE
+   - Auto-Persistence: Every state mutation saves immediately to `localStorage`
+     under key `gambits_system_v1`.
+   - Portable Save Codes: Encodes the gambit list as compact JSON tuples
+     `[enabled ? 1 : 0, target, condition, action]`, UTF-8 base64url-encodes
+     the payload, and prefixes it with `GMB1:`. Decoding validates schema,
+     targets, conditions, and actions before updating state.
 ================================================================================
 -->
 <!DOCTYPE html>
@@ -78,22 +57,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Gambits System</title>
 
-  <!-- Tailwind CSS CDN for responsive utility classes -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Google Fonts: Inter for crisp FFXII-inspired menu typography -->
+  <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     /* ========================================================================
-       DESIGN TOKENS & CUSTOM FFXII MENU STYLES
+       1. DESIGN TOKENS & ATMOSPHERIC BACKGROUND
        ======================================================================== */
     :root {
-      --bg-deep: #12171e;     /* Outer smoky charcoal edge */
-      --bg-mid: #1d2631;      /* Mid-tone slate gradient */
-      --bg-vignette: #2d3a49; /* Center radial illumination */
+      --bg-deep: #12171e;
+      --bg-mid: #1d2631;
+      --bg-vignette: #2d3a49;
+      --gold-trim: rgba(246, 214, 128, 0.55);
+      --gold-bright: #ffe8a3;
     }
 
     * {
@@ -106,7 +87,6 @@
       overflow-x: hidden;
     }
 
-    /* Full-viewport smoky slate-charcoal atmosphere with top/bottom dark vignette */
     body {
       font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
       background-color: var(--bg-deep);
@@ -130,44 +110,47 @@
       padding-right: env(safe-area-inset-right);
     }
 
-    /* Crisp dark drop shadow applied to all menu text for high contrast */
     .ffxii-shadow {
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9), 0 0 1px rgba(0, 0, 0, 0.95);
-    }
-
-    /* Translucent dark top header bar fading seamlessly into the canvas */
-    .ffxii-topbar {
-      background: linear-gradient(
-        180deg,
-        rgba(8, 11, 15, 0.96) 0%,
-        rgba(14, 19, 26, 0.88) 85%,
-        rgba(14, 19, 26, 0) 100%
-      );
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85), 0 0 1px rgba(0, 0, 0, 0.95);
     }
 
     /* ========================================================================
-       TACTILE 3D POP-OUT BUTTONS, TOGGLES & INTERACTIVE KEYCAPS
+       2. TOP MENU HEADER BAR & SUBTLE GOLD-SILVER TRIM
        ======================================================================== */
+    .ffxii-topbar {
+      background: linear-gradient(
+        180deg,
+        rgba(8, 11, 15, 0.97) 0%,
+        rgba(14, 19, 26, 0.92) 88%,
+        rgba(14, 19, 26, 0.72) 100%
+      );
+      border-bottom: 1px solid rgba(214, 224, 235, 0.18);
+      box-shadow:
+        0 1px 0 rgba(246, 214, 128, 0.2),
+        0 8px 20px rgba(0, 0, 0, 0.55);
+    }
 
-    /* Primary Toolbar Button (+ Add Slot): Raised Cerulean & Gold Bevel */
+    /* ========================================================================
+       3. TACTILE 3D POP-OUT BUTTONS, TOGGLES & KEYCAPS
+       ======================================================================== */
     .ffxii-btn-primary {
       background: linear-gradient(180deg, #5d8bb0 0%, #3b6384 50%, #2d506e 53%, #437094 100%);
-      border: 1px solid rgba(246, 214, 128, 0.6);
+      border: 1px solid rgba(246, 214, 128, 0.65);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
         inset 0 -1px 0 rgba(12, 22, 33, 0.65),
         0 3px 0 #13202d,
         0 5px 10px rgba(0, 0, 0, 0.6);
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
     .ffxii-btn-primary:hover:not(:disabled) {
       transform: translateY(-1.5px);
       filter: brightness(1.14);
-      border-color: rgba(255, 232, 163, 0.92);
+      border-color: rgba(255, 232, 163, 0.95);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.62),
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
         0 4px 0 #13202d,
         0 0 14px rgba(135, 202, 245, 0.45),
         0 7px 14px rgba(0, 0, 0, 0.7);
@@ -181,25 +164,55 @@
         0 2px 4px rgba(0, 0, 0, 0.6);
     }
 
-    /* Destructive Toolbar Button (Clear All): Raised Beveled Slate-Crimson Keycap */
-    .ffxii-btn-danger {
-      background: linear-gradient(180deg, #8f564b 0%, #663830 50%, #522b24 53%, #734037 100%);
-      border: 1px solid rgba(244, 175, 162, 0.45);
+    .ffxii-btn-save {
+      background: linear-gradient(180deg, #4b6279 0%, #304254 50%, #23313f 53%, #364a5e 100%);
+      border: 1px solid rgba(210, 226, 242, 0.5);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -1px 0 rgba(10, 17, 24, 0.65),
+        0 3px 0 #101821,
+        0 5px 10px rgba(0, 0, 0, 0.6);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+    }
+
+    .ffxii-btn-save:hover:not(:disabled) {
+      transform: translateY(-1.5px);
+      filter: brightness(1.14);
+      border-color: rgba(255, 232, 163, 0.92);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 4px 0 #101821,
+        0 0 14px rgba(255, 232, 163, 0.36),
+        0 7px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .ffxii-btn-save:active:not(:disabled) {
+      transform: translateY(1.5px);
+      box-shadow:
+        inset 0 1px 2px rgba(0, 0, 0, 0.55),
+        0 1px 0 #101821,
+        0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .ffxii-btn-danger {
+      background: linear-gradient(180deg, #91574c 0%, #683931 50%, #542c25 53%, #754138 100%);
+      border: 1px solid rgba(244, 175, 162, 0.48);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.4),
         inset 0 -1px 0 rgba(24, 10, 8, 0.65),
         0 3px 0 #24110e,
         0 5px 10px rgba(0, 0, 0, 0.6);
-      text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.9);
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), filter 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
 
     .ffxii-btn-danger:hover:not(:disabled) {
       transform: translateY(-1.5px);
       filter: brightness(1.14);
-      border-color: rgba(255, 198, 186, 0.88);
+      border-color: rgba(255, 198, 186, 0.9);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.54),
         0 4px 0 #24110e,
         0 0 14px rgba(235, 130, 115, 0.4),
         0 7px 14px rgba(0, 0, 0, 0.7);
@@ -215,34 +228,34 @@
 
     /* Raised 3D Metallic ON / OFF Toggle Pill */
     .ffxii-toggle-pill {
-      border: 1px solid rgba(255, 255, 255, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.38);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
         0 2px 0 rgba(10, 16, 24, 0.85),
         0 3px 6px rgba(0, 0, 0, 0.48);
       transition: transform 0.13s ease, filter 0.13s ease, box-shadow 0.13s ease, border-color 0.13s ease;
     }
 
     .ffxii-toggle-on {
-      background: linear-gradient(180deg, #425d76 0%, #26394b 52%, #1b2937 100%);
-      border-color: rgba(250, 224, 148, 0.65);
+      background: linear-gradient(180deg, #44607a 0%, #273b4e 52%, #1c2a39 100%);
+      border-color: rgba(250, 224, 148, 0.72);
       color: #fff6dc;
     }
 
     .ffxii-toggle-off {
-      background: linear-gradient(180deg, #2d3640 0%, #1b2229 100%);
-      border-color: rgba(180, 195, 210, 0.28);
-      color: rgba(203, 213, 225, 0.74);
+      background: linear-gradient(180deg, #2e3742 0%, #1b2229 100%);
+      border-color: rgba(180, 195, 210, 0.3);
+      color: rgba(203, 213, 225, 0.76);
     }
 
     .ffxii-toggle-pill:hover {
       transform: translateY(-1px);
       filter: brightness(1.16);
-      border-color: rgba(255, 232, 163, 0.92);
+      border-color: rgba(255, 232, 163, 0.95);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.58),
         0 3px 0 rgba(10, 16, 24, 0.88),
-        0 0 10px rgba(255, 230, 155, 0.4);
+        0 0 10px rgba(255, 230, 155, 0.45);
     }
 
     .ffxii-toggle-pill:active {
@@ -252,12 +265,12 @@
         0 1px 0 rgba(10, 16, 24, 0.85);
     }
 
-    /* Raised Beveled Metallic Keycaps for Reorder (▲/▼) and Delete (×) Controls */
+    /* Raised Beveled Keycaps for Reorder (▲/▼) and Delete (×) Controls */
     .ffxii-keycap {
-      background: linear-gradient(180deg, #3e4e5f 0%, #263340 55%, #1c2630 100%);
-      border: 1px solid rgba(210, 228, 245, 0.32);
+      background: linear-gradient(180deg, #415264 0%, #273442 55%, #1c2630 100%);
+      border: 1px solid rgba(210, 228, 245, 0.35);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35),
         0 2px 0 #0e141b,
         0 3px 5px rgba(0, 0, 0, 0.55);
       transition: transform 0.13s ease, filter 0.13s ease, box-shadow 0.13s ease, border-color 0.13s ease;
@@ -266,11 +279,11 @@
     .ffxii-keycap:hover:not(:disabled) {
       transform: translateY(-1px);
       filter: brightness(1.18);
-      border-color: rgba(255, 232, 163, 0.88);
+      border-color: rgba(255, 232, 163, 0.9);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.5),
         0 3px 0 #0e141b,
-        0 0 9px rgba(145, 205, 245, 0.38);
+        0 0 9px rgba(145, 205, 245, 0.4);
     }
 
     .ffxii-keycap:active:not(:disabled) {
@@ -281,19 +294,17 @@
     }
 
     .ffxii-keycap-danger:hover:not(:disabled) {
-      border-color: rgba(253, 164, 175, 0.88);
-      background: linear-gradient(180deg, #6e3840 0%, #492227 100%);
+      border-color: rgba(253, 164, 175, 0.9);
+      background: linear-gradient(180deg, #703941 0%, #4b2328 100%);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.42),
         0 3px 0 #1b0b0d,
-        0 0 9px rgba(244, 114, 130, 0.4);
+        0 0 9px rgba(244, 114, 130, 0.42);
     }
 
     /* ========================================================================
-       GLOSSY CYLINDRICAL CAPSULE PILLS (CERULEAN ALLY/SELF vs TERRACOTTA FOE)
+       4. GLOSSY SPLIT CAPSULE PILLS (CERULEAN ALLY/SELF vs TERRACOTTA FOE)
        ======================================================================== */
-
-    /* Ally & Self Targets — Cerulean Steel-Blue */
     .capsule-ally {
       background: linear-gradient(
         180deg,
@@ -311,7 +322,6 @@
         0 2px 4px rgba(0, 0, 0, 0.65);
     }
 
-    /* Foe Targets — Warm Terracotta / Copper-Rose */
     .capsule-foe {
       background: linear-gradient(
         180deg,
@@ -329,13 +339,12 @@
         0 2px 4px rgba(0, 0, 0, 0.65);
     }
 
-    /* Row Hover & Focus Illumination */
     .gambit-row-wrapper:hover .capsule-ally,
     .gambit-row-wrapper:focus-within .capsule-ally {
       filter: brightness(1.06);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.62),
-        0 0 10px rgba(135, 195, 235, 0.32),
+        0 0 11px rgba(135, 195, 235, 0.34),
         0 2px 5px rgba(0, 0, 0, 0.75);
     }
 
@@ -344,58 +353,55 @@
       filter: brightness(1.06);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.58),
-        0 0 10px rgba(224, 155, 135, 0.32),
+        0 0 11px rgba(224, 155, 135, 0.34),
         0 2px 5px rgba(0, 0, 0, 0.75);
     }
 
-    /* Visual Desaturation & Dimming when a Gambit Slot is toggled OFF */
     .gambit-row-off .capsule-ally,
     .gambit-row-off .capsule-foe {
       filter: saturate(0.45) brightness(0.68);
     }
 
-    /* Embossed Translucent Slot Index Numbers (1–12) */
     .slot-num-ally {
-      color: rgba(206, 231, 248, 0.64);
+      color: rgba(206, 231, 248, 0.68);
       text-shadow:
         0 -1px 1px rgba(10, 24, 38, 0.85),
         0 1px 1px rgba(255, 255, 255, 0.38);
     }
 
     .slot-num-foe {
-      color: rgba(244, 212, 202, 0.62);
+      color: rgba(244, 212, 202, 0.66);
       text-shadow:
         0 -1px 1px rgba(38, 14, 10, 0.85),
         0 1px 1px rgba(255, 255, 255, 0.34);
     }
 
     /* ========================================================================
-       POP-OUT RAISED BEVELED DROPDOWN WELLS (Target, Condition, Action)
-       Distinctly framed interactive dark-slate pill wells with visible carets
+       5. POP-OUT RAISED BEVELED DROPDOWN WELLS (Target, Condition, Action)
        ======================================================================== */
     .ffxii-select-well {
       position: relative;
       display: inline-flex;
       align-items: center;
-      background: linear-gradient(180deg, #1b2836 0%, #121c27 55%, #172330 100%);
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      background: linear-gradient(180deg, #1d2b3a 0%, #121c27 55%, #182533 100%);
+      border: 1px solid rgba(255, 255, 255, 0.42);
       border-radius: 9999px;
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.24),
-        0 2px 0 rgba(8, 13, 20, 0.78),
-        0 3px 6px rgba(0, 0, 0, 0.45);
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 2px 0 rgba(8, 13, 20, 0.8),
+        0 3px 6px rgba(0, 0, 0, 0.46);
       transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
     .ffxii-select-well:hover,
     .ffxii-select-well:focus-within {
       transform: translateY(-1px);
-      background: linear-gradient(180deg, #223344 0%, #162230 55%, #1d2c3d 100%);
-      border-color: rgba(255, 232, 163, 0.92);
+      background: linear-gradient(180deg, #243648 0%, #162230 55%, #1f3042 100%);
+      border-color: rgba(255, 232, 163, 0.95);
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.36),
         0 3px 0 rgba(8, 13, 20, 0.85),
-        0 0 11px rgba(255, 232, 163, 0.42),
+        0 0 11px rgba(255, 232, 163, 0.45),
         0 4px 8px rgba(0, 0, 0, 0.52);
     }
 
@@ -415,7 +421,7 @@
       border-radius: 9999px;
       cursor: pointer;
       width: 100%;
-      padding-right: 1.6rem;
+      padding-right: 1.65rem;
     }
 
     .ffxii-select:focus {
@@ -430,12 +436,13 @@
       font-weight: 500;
     }
 
-    /* Downward chevron indicator inside each dropdown pill */
     .ffxii-caret {
       position: absolute;
       right: 0.55rem;
       pointer-events: none;
-      color: #ffe8a3;
+      color: var(--gold-bright);
+      font-size: 0.78rem;
+      line-height: 1;
       transition: transform 0.14s ease, color 0.14s ease;
     }
 
@@ -446,10 +453,26 @@
     }
 
     /* ========================================================================
-       RESPONSIVE BREAKPOINTS: SMARTPHONE (< 720px) VS. DESKTOP PC (>= 720px)
+       6. SAVE CODE MODAL OVERLAY STYLING
        ======================================================================== */
+    .ffxii-modal-backdrop {
+      background: rgba(6, 9, 14, 0.78);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
 
-    /* Smartphone Layout (< 720px): 3-tier card/capsule layout */
+    .ffxii-modal-card {
+      background: linear-gradient(180deg, #1b2531 0%, #121922 100%);
+      border: 1px solid rgba(246, 214, 128, 0.52);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        0 20px 45px rgba(0, 0, 0, 0.85),
+        0 0 24px rgba(108, 166, 214, 0.22);
+    }
+
+    /* ========================================================================
+       7. RESPONSIVE BREAKPOINTS: SMARTPHONE (< 720px) VS. DESKTOP PC (>= 720px)
+       ======================================================================== */
     @media (max-width: 719px) {
       .ffxii-hand-cursor {
         display: none;
@@ -471,27 +494,27 @@
 
       .gambit-left-segment {
         width: 100%;
-        min-height: 48px;
+        min-height: 50px;
         border-radius: 0;
         border-top: none;
       }
 
       .gambit-right-segment {
         width: 100%;
-        min-height: 48px;
+        min-height: 50px;
         margin-left: 0;
         margin-top: -1px;
         border-radius: 0 0 1rem 1rem;
       }
 
-      /* 16px select font prevents iOS Safari auto-zoom on tap */
-      .ffxii-select {
-        font-size: 16px;
+      /* 16px prevents iOS Safari auto-zoom on tap */
+      .ffxii-select,
+      .ffxii-modal-input {
+        font-size: 16px !important;
         line-height: 1.35;
       }
     }
 
-    /* Desktop PC Layout (>= 720px): Horizontal two-part split capsule bar */
     @media (min-width: 720px) {
       .ffxii-hand-cursor {
         display: flex;
@@ -522,13 +545,13 @@
 
       .gambit-left-segment {
         width: 62%;
-        min-height: 44px;
+        min-height: 46px;
         border-radius: 9999px 0 0 9999px;
       }
 
       .gambit-right-segment {
         width: 38%;
-        min-height: 44px;
+        min-height: 46px;
         margin-left: -1px;
         border-radius: 0 9999px 9999px 0;
       }
@@ -539,27 +562,31 @@
 
   <!-- ======================================================================
        TOP MENU HEADER BAR
-       Clean header displaying "Gambits System" on the left and raised 3D
-       slot management buttons ("+ Add Slot", "Clear All") on the right.
        ====================================================================== -->
-  <header class="ffxii-topbar sticky top-0 z-30 pt-3.5 pb-4 px-3 sm:px-8">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
-      <!-- Title Only -->
+  <header class="ffxii-topbar sticky top-0 z-30 py-3.5 px-3 sm:px-8">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
       <div class="flex items-center">
-        <h1 class="text-xl sm:text-2xl font-medium tracking-wide text-[#eef3f8] ffxii-shadow">
+        <h1 class="text-xl sm:text-2xl font-semibold tracking-wide text-[#eef3f8] ffxii-shadow">
           Gambits System
         </h1>
       </div>
 
-      <!-- Tactile Beveled Slot Management Toolbar -->
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
         <button
           id="btn-add-slot"
           type="button"
-          class="ffxii-btn-primary min-h-[40px] px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold tracking-wide text-[#fffaf0] flex items-center gap-1.5 cursor-pointer touch-manipulation"
+          class="ffxii-btn-primary min-h-[40px] px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold tracking-wide text-[#fffaf0] flex items-center gap-1.5 cursor-pointer touch-manipulation disabled:opacity-40 disabled:pointer-events-none"
         >
           <span class="text-base leading-none font-extrabold text-[#ffe494]">+</span>
           <span>Add Slot</span>
+        </button>
+
+        <button
+          id="btn-save-code"
+          type="button"
+          class="ffxii-btn-save min-h-[40px] px-4 sm:px-5 py-1.5 rounded-full text-xs sm:text-[13px] font-bold tracking-wide text-[#f3f8fc] cursor-pointer touch-manipulation"
+        >
+          Save/Load
         </button>
 
         <button
@@ -574,503 +601,746 @@
   </header>
 
   <!-- ======================================================================
-       MAIN SINGLE-COLUMN GAMBITS SYSTEM LIST
-       Renders up to 12 split glossy capsule rows with pop-out interactive wells.
+       MAIN GAMBIT PRIORITY LIST CONTAINER
        ====================================================================== -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-8 pt-2 pb-14">
+  <main class="max-w-5xl mx-auto px-3 sm:px-8 pt-4 sm:pt-6 pb-16">
+    <div id="gambit-list" class="space-y-2.5 sm:space-y-2" aria-live="polite"></div>
 
-    <!-- Dynamic Gambit Capsule Stack Container -->
-    <div id="gambit-list" class="space-y-3 md:space-y-2">
-      <!-- Populated dynamically by renderGambitList() -->
+    <!-- Empty State Banner -->
+    <div
+      id="empty-state"
+      class="hidden mt-6 rounded-2xl border border-[#44586e]/60 bg-[#151e28]/85 p-8 text-center shadow-xl"
+    >
+      <p class="text-sm sm:text-base font-medium text-[#d8e3ee] ffxii-shadow mb-4">
+        No Gambit slots configured.
+      </p>
+      <button
+        id="btn-empty-add"
+        type="button"
+        class="ffxii-btn-primary min-h-[42px] px-6 py-2 rounded-full text-xs sm:text-sm font-bold text-[#fffaf0] cursor-pointer touch-manipulation"
+      >
+        + Add Slot
+      </button>
     </div>
-
-    <!-- Empty State Fallback (shown when all slots are cleared) -->
-    <div id="empty-gambits" class="hidden mt-4 text-center py-12 px-4 rounded-2xl border border-[#3a4b5e]/60 bg-[#161e27]/75">
-      <p class="text-sm font-semibold text-[#e8edf2] ffxii-shadow">No Gambits Set</p>
-      <p class="text-xs text-[#9eb2c7] mt-1 ffxii-shadow">Tap "+ Add Slot" above to create a Gambit.</p>
-    </div>
-
   </main>
 
+  <!-- ======================================================================
+       INDIVIDUAL SAVE CODE MODAL (GMB1: SHAREABLE SAVE & LOAD)
+       ====================================================================== -->
+  <div
+    id="save-code-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="save-modal-title"
+    class="ffxii-modal-backdrop fixed inset-0 z-50 hidden items-center justify-center p-4"
+  >
+    <div class="ffxii-modal-card w-full max-w-lg rounded-2xl p-5 sm:p-6 space-y-5">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-3">
+        <h2 id="save-modal-title" class="text-base sm:text-lg font-bold tracking-wide text-[#ffe8a3] ffxii-shadow">
+          Save/Load
+        </h2>
+        <button
+          id="btn-close-modal"
+          type="button"
+          aria-label="Close Save/Load Modal"
+          class="ffxii-keycap w-9 h-9 rounded-full flex items-center justify-center text-[#dce8f5] cursor-pointer touch-manipulation"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Section 1: Export Current Save Code -->
+      <div class="space-y-2">
+        <label for="export-code-input" class="block text-xs font-bold uppercase tracking-wider text-[#c5d7e8] ffxii-shadow">
+          Your Save Code
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="export-code-input"
+            type="text"
+            readonly
+            spellcheck="false"
+            class="ffxii-modal-input flex-1 min-h-[42px] px-3.5 py-2 rounded-xl bg-[#0c1219] border border-[#4a627a] text-xs sm:text-sm font-mono text-[#ffe8a3] focus:outline-none focus:border-[#ffe8a3]"
+          />
+          <button
+            id="btn-copy-code"
+            type="button"
+            class="ffxii-btn-primary min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-[13px] font-bold text-[#fffaf0] shrink-0 cursor-pointer touch-manipulation"
+          >
+            Copy Code
+          </button>
+        </div>
+        <p id="copy-feedback" class="text-xs text-[#9bd6ff] min-h-[1rem] ffxii-shadow"></p>
+      </div>
+
+      <!-- Section 2: Load Friend's Save Code -->
+      <div class="space-y-2 border-t border-white/10 pt-4">
+        <label for="import-code-input" class="block text-xs font-bold uppercase tracking-wider text-[#c5d7e8] ffxii-shadow">
+          Load Friend's Save Code
+        </label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="import-code-input"
+            type="text"
+            spellcheck="false"
+            autocomplete="off"
+            placeholder="Paste GMB1:... code here"
+            class="ffxii-modal-input flex-1 min-h-[42px] px-3.5 py-2 rounded-xl bg-[#0c1219] border border-[#4a627a] text-xs sm:text-sm font-mono text-[#f3f6f9] placeholder-[#6e859c] focus:outline-none focus:border-[#ffe8a3]"
+          />
+          <button
+            id="btn-load-code"
+            type="button"
+            class="ffxii-btn-save min-h-[42px] px-5 py-2 rounded-xl text-xs sm:text-[13px] font-bold text-[#f3f8fc] shrink-0 cursor-pointer touch-manipulation"
+          >
+            Load Code
+          </button>
+        </div>
+        <p id="load-feedback" class="text-xs min-h-[1rem] ffxii-shadow"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       APPLICATION LOGIC (SELF-CONTAINED VANILLA JAVASCRIPT)
+       ====================================================================== -->
   <script>
-    /**
-     * ========================================================================
-     * GAMBITS SYSTEM — DATA DEFINITIONS, STATE & RENDERING ENGINE
-     * ========================================================================
-     *
-     * Architecture Notes for Future AI & Developers:
-     * - Manages up to 12 Gambit slots following FFXII's three-part grammar:
-     *     [Target] : [Condition]  ▶  [Action]
-     * - Strictly excludes character names, portraits, rosters, tactical
-     *   presets, battle simulators, copy-text buttons, slot counters, and
-     *   explanatory subtitles.
-     */
+    (function () {
+      'use strict';
 
-    /**
-     * Authentic FFXII Target -> Condition mappings.
-     * Keys represent valid Gambit Targets (`Ally`, `Foe`, `Self`).
-     * Values are ordered arrays of valid conditional triggers for that Target.
-     */
-    const TARGET_CONDITIONS = {
-      Ally: [
-        'HP < 50%',
-        'status = KO',
-        'HP < 40%',
-        'HP < 30%',
-        'HP < 20%',
-        'HP < 10%',
-        'HP < 60%',
-        'HP < 70%',
-        'HP < 80%',
-        'HP < 90%',
-        'status = Blind',
-        'status = Silence',
-        'status = Petrify',
-        'status = Confuse',
-        'status = Poison',
-        'status = Stone',
-        'status = Stop',
-        'status = Sleep',
-        'status = Doom',
-        'status = Sap',
-        'status = Oil',
-        'status = Reverse',
-        'status = Disable',
-        'status = Immobilize',
-        'status = Slow',
-        'status = Disease',
-        'status = HP Critical',
-        'any',
-        'MP < 30%',
-        'MP < 20%',
-        'MP < 10%',
-        'party leader',
-        'lowest HP',
-        '2+ foes present',
-        '3+ foes present',
-        'item AMT >= 10'
-      ],
-      Foe: [
-        "party leader's target",
-        'targeted by ally',
-        'nearest visible',
-        'any',
-        'nearest',
-        'furthest',
-        'not targeted by ally',
-        'targeting leader',
-        'targeting self',
-        'targeting ally',
-        'lowest HP',
-        'highest HP',
-        'lowest max HP',
-        'highest max HP',
-        'HP = 100%',
-        'HP >= 70%',
-        'HP >= 50%',
-        'HP < 50%',
-        'HP < 30%',
-        'HP < 10%',
-        'HP Critical',
-        'flying',
-        'undead',
-        'fire-weak',
-        'ice-weak',
-        'lightning-weak',
-        'water-weak',
-        'wind-weak',
-        'earth-weak',
-        'holy-weak',
-        'dark-weak',
-        'status = Oil',
-        'status = Sleep',
-        'status = Blind',
-        'status = Poison',
-        'status = Silence',
-        'status = Slow',
-        'status = Reflect',
-        'status = Protect',
-        'status = Shell',
-        '2+ foes present',
-        '3+ foes present',
-        'item AMT >= 10'
-      ],
-      Self: [
-        'MP < 20%',
-        'Self',
-        'HP < 90%',
-        'HP < 70%',
-        'HP < 50%',
-        'HP < 30%',
-        'HP < 10%',
-        'MP < 50%',
-        'MP < 30%',
-        'MP < 10%',
-        'status = Blind',
-        'status = Poison',
-        'status = Silence',
-        'status = Slow',
-        'status = Immobilize',
-        'status = Disable',
-        'status = Sap',
-        'status = Oil',
-        'status = Doom',
-        'status = Petrify',
-        'status = HP Critical',
-        '2+ foes present',
-        '3+ foes present',
-        'item AMT >= 10'
-      ]
-    };
+      /* ----------------------------------------------------------------------
+         1. FFXII TARGET -> CONDITION MAPPINGS
+         ---------------------------------------------------------------------- */
+      const TARGET_CONDITIONS = {
+        Ally: [
+          'any',
+          'party leader',
+          'lowest HP',
+          'HP < 90%',
+          'HP < 80%',
+          'HP < 70%',
+          'HP < 60%',
+          'HP < 50%',
+          'HP < 40%',
+          'HP < 30%',
+          'HP < 20%',
+          'HP < 10%',
+          'MP < 30%',
+          'MP < 20%',
+          'MP < 10%',
+          'status = KO',
+          'status = Stone',
+          'status = Petrify',
+          'status = Stop',
+          'status = Sleep',
+          'status = Confuse',
+          'status = Doom',
+          'status = Blind',
+          'status = Poison',
+          'status = Silence',
+          'status = Sap',
+          'status = Oil',
+          'status = Reverse',
+          'status = Disable',
+          'status = Immobilize',
+          'status = Slow',
+          'status = Disease',
+          'status = HP Critical',
+          '2+ foes present',
+          '3+ foes present',
+          'item AMT >= 10'
+        ],
+        Foe: [
+          "party leader's target",
+          'targeted by ally',
+          'nearest visible',
+          'any',
+          'nearest',
+          'furthest',
+          'not targeted by ally',
+          'targeting leader',
+          'targeting self',
+          'targeting ally',
+          'lowest HP',
+          'highest HP',
+          'lowest max HP',
+          'highest max HP',
+          'HP = 100%',
+          'HP >= 70%',
+          'HP >= 50%',
+          'HP < 50%',
+          'HP < 30%',
+          'HP < 10%',
+          'status = Blind',
+          'status = Poison',
+          'status = Silence',
+          'status = Slow',
+          'status = Reflect',
+          'status = Oil',
+          'status = Sleep',
+          'status = Confuse',
+          'status = Petrify',
+          'status = Doom',
+          'status = HP Critical',
+          'fire-weak',
+          'lightning-weak',
+          'ice-weak',
+          'earth-weak',
+          'water-weak',
+          'wind-weak',
+          'holy-weak',
+          'dark-weak',
+          'undead',
+          'flying',
+          '2+ foes present',
+          '3+ foes present'
+        ],
+        Self: [
+          'any',
+          'HP < 80%',
+          'HP < 60%',
+          'HP < 50%',
+          'HP < 30%',
+          'HP < 10%',
+          'MP < 30%',
+          'MP < 20%',
+          'MP < 10%',
+          'status = Blind',
+          'status = Poison',
+          'status = Silence',
+          'status = Slow',
+          'status = Immobilize',
+          'status = Disable',
+          'status = Petrify',
+          'status = Doom',
+          'status = Confuse',
+          'status = Oil',
+          'status = Reverse',
+          'status = HP Critical',
+          '2+ foes present',
+          '3+ foes present'
+        ]
+      };
 
-    /**
-     * Categorized FFXII Actions rendered inside `<optgroup>` dropdown sections.
-     */
-    const ACTION_CATEGORIES = {
-      Attack: ['Attack'],
-      Magicks: [
-        'Cure', 'Cura', 'Curaga', 'Curaja', 'Raise', 'Arise', 'Esuna', 'Cleanse', 'Stona',
-        'Blindna', 'Vox', 'Poisona',
-        'Protect', 'Protectga', 'Shell', 'Shellga', 'Haste', 'Hastega', 'Bravery', 'Faith', 'Bubble', 'Regen', 'Float', 'Decoy', 'Reverse', 'Reflect', 'Dispel', 'Dispelga',
-        'Fire', 'Fira', 'Firaga', 'Blizzard', 'Blizzara', 'Blizzaga', 'Thunder', 'Thundara', 'Thundaga', 'Water', 'Aero', 'Aeroga', 'Bio', 'Scathe', 'Flare', 'Holy', 'Dark', 'Darkra', 'Darkga',
-        'Blind', 'Poison', 'Silence', 'Sleep', 'Slow', 'Oil', 'Immobilize', 'Disable'
-      ],
-      Technicks: [
-        'Charge', 'Steal', 'Poach', 'Libra', 'Telekinesis', 'First Aid',
-        'Expose', 'Shear', 'Wither', 'Addle', 'Achilles', 'Souleater', 'Shades of Black', 'Traveler'
-      ],
-      Items: [
-        'Phoenix Down', 'Potion', 'Hi-Potion', 'X-Potion', 'Ether', 'Hi-Ether', 'Elixir',
-        'Antidote', 'Eye Drops', 'Echo Herbs', 'Gold Needle', 'Alarm Clock', 'Handkerchief',
-        'Chronos Tear', 'Smelling Salts', 'Nu Khai Sand', 'Vaccine', 'Remedy'
-      ]
-    };
+      /* ----------------------------------------------------------------------
+         2. CATEGORIZED FFXII ACTIONS (<optgroup> DROPDOWN SECTIONS)
+         ---------------------------------------------------------------------- */
+      const ACTION_CATEGORIES = {
+        Attack: ['Attack'],
+        'White Magick': [
+          'Cure', 'Cura', 'Curaga', 'Curaja', 'Raise', 'Arise',
+          'Esuna', 'Cleanse', 'Poisona', 'Blindna', 'Vox', 'Stona',
+          'Regen', 'Protect', 'Protectga', 'Shell', 'Shellga',
+          'Bravery', 'Faith', 'Dispel', 'Dispelga', 'Holy'
+        ],
+        'Black Magick': [
+          'Fire', 'Fira', 'Firaga', 'Blizzard', 'Blizzara', 'Blizzaga',
+          'Thunder', 'Thundara', 'Thundaga', 'Water', 'Aero', 'Aeroga',
+          'Bio', 'Scourge', 'Flare', 'Dark', 'Darkra', 'Darkga', 'Shock'
+        ],
+        'Time & Green Magick': [
+          'Haste', 'Hastega', 'Slow', 'Slowga', 'Stop', 'Immobilize',
+          'Disable', 'Reflect', 'Float', 'Decoy', 'Reverse', 'Oil',
+          'Bubble', 'Berserk'
+        ],
+        Technicks: [
+          'Steal', 'Poach', 'Libra', 'Charge', 'Telekinesis',
+          'Expose', 'Shear', 'Wither', 'Addle', 'First Aid', 'Shades of Black'
+        ],
+        Items: [
+          'Potion', 'Hi-Potion', 'X-Potion', 'Ether', 'Hi-Ether', 'Elixir',
+          'Phoenix Down', 'Antidote', 'Eye Drops', 'Echo Herbs', 'Gold Needle',
+          'Handkerchief', 'Alarm Clock', 'Smelling Salts', 'Chronos Tear',
+          'Remedy', 'Nu Khai Sand'
+        ]
+      };
 
-    /**
-     * Application State: Array of Gambit slot objects (maximum 12 entries).
-     * Pre-populated with 4 sensible default rows so the UI renders immediately.
-     */
-    let gambits = [
-      { enabled: true, target: 'Ally', condition: 'status = KO', action: 'Phoenix Down' },
-      { enabled: true, target: 'Ally', condition: 'HP < 50%', action: 'Cura' },
-      { enabled: true, target: 'Self', condition: 'MP < 20%', action: 'Charge' },
-      { enabled: true, target: 'Foe', condition: "party leader's target", action: 'Attack' }
-    ];
+      /* ----------------------------------------------------------------------
+         3. STORAGE, SAVE CODE ENCODING/DECODING & VALIDATION
+         ---------------------------------------------------------------------- */
+      const STORAGE_KEY = 'gambits_system_v1';
+      const SAVE_CODE_PREFIX = 'GMB1:';
+      const MAX_SLOTS = 12;
 
-    /**
-     * Re-renders the entire Gambits System list and "+ Add Slot" button state
-     * from the `gambits` array.
-     */
-    function renderGambitList() {
-      const listEl = document.getElementById('gambit-list');
-      const emptyEl = document.getElementById('empty-gambits');
-      const addBtn = document.getElementById('btn-add-slot');
+      const DEFAULT_GAMBITS = [
+        { enabled: true, target: 'Ally', condition: 'status = KO', action: 'Phoenix Down' },
+        { enabled: true, target: 'Ally', condition: 'HP < 50%', action: 'Cura' },
+        { enabled: true, target: 'Self', condition: 'MP < 20%', action: 'Charge' },
+        { enabled: true, target: 'Foe', condition: "party leader's target", action: 'Attack' }
+      ];
 
-      if (!listEl || !emptyEl || !addBtn) return;
+      const VALID_TARGETS = Object.keys(TARGET_CONDITIONS);
+      const VALID_ACTIONS = new Set(Object.values(ACTION_CATEGORIES).flat());
 
-      // Enforce 12-slot maximum on the "+ Add Slot" button
-      const isMaxed = gambits.length >= 12;
-      addBtn.disabled = isMaxed;
-      addBtn.classList.toggle('opacity-45', isMaxed);
-      addBtn.classList.toggle('cursor-not-allowed', isMaxed);
-
-      // Show empty state placeholder if no slots exist
-      if (gambits.length === 0) {
-        listEl.innerHTML = '';
-        emptyEl.classList.remove('hidden');
-        return;
-      }
-      emptyEl.classList.add('hidden');
-
-      // Reusable downward caret SVG icon for clickable dropdown pills
-      const caretSvg = `
-        <svg class="ffxii-caret w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M19 9l-7 7-7-7" />
-        </svg>
-      `;
-
-      // Generate HTML for each Gambit capsule pill row
-      listEl.innerHTML = gambits.map((g, idx) => {
-        // Color-code capsule pills: Terracotta-Copper for Foe, Cerulean Steel-Blue for Ally/Self
-        const isFoe = g.target === 'Foe';
-        const capsuleTheme = isFoe ? 'capsule-foe' : 'capsule-ally';
-        const numTheme = isFoe ? 'slot-num-foe' : 'slot-num-ally';
-        const conditions = TARGET_CONDITIONS[g.target] || [];
-        const toggleClass = g.enabled ? 'ffxii-toggle-on' : 'ffxii-toggle-off';
-
-        return `
-          <div class="gambit-row-wrapper relative flex items-center gap-2 group ${!g.enabled ? 'gambit-row-off' : ''}">
-
-            <!-- Classic White Gloved-Hand Pointer (visible on desktop >= 720px hover/focus) -->
-            <div class="ffxii-hand-cursor items-center justify-center w-6 shrink-0 pointer-events-none select-none" aria-hidden="true">
-              <svg class="w-6 h-5" viewBox="0 0 28 22" fill="none">
-                <path d="M2 9.5C2 8.1 3.1 7 4.5 7H14V4.5C14 3.1 15.1 2 16.5 2C17.9 2 19 3.1 19 4.5V7H24.5C25.9 7 27 8.1 27 9.5C27 10.9 25.9 12 24.5 12H19.5V13.2C20.6 13.5 21.3 14.5 21.1 15.6C20.9 16.5 20.2 17.2 19.3 17.4C19.6 18.5 18.8 19.7 17.6 19.9C16.8 20 15.8 20 14.5 20H9.5C6.5 20 4.5 18.2 4.5 15.5V12C3.1 12 2 10.9 2 9.5Z" fill="#f8fafc" stroke="#111827" stroke-width="1.6" stroke-linejoin="round"/>
-                <line x1="14" y1="12" x2="19.5" y2="12" stroke="#111827" stroke-width="1.2"/>
-                <line x1="14" y1="15.5" x2="19" y2="15.5" stroke="#111827" stroke-width="1.2"/>
-              </svg>
-            </div>
-
-            <!-- Responsive Split Glossy Capsule Pill Container -->
-            <div class="gambit-capsule-shell flex-1 flex items-stretch overflow-hidden shadow-md">
-
-              <!-- MOBILE TIER 1 (<720px): Embossed Slot Number + Pop-Out ON/OFF Pill + 36px Touch Keycaps -->
-              <div class="gambit-mobile-topbar ${capsuleTheme} items-center justify-between px-3 py-2 rounded-t-2xl border-b border-black/25">
-                <div class="flex items-center gap-2.5">
-                  <span class="${numTheme} w-6 text-center font-extrabold text-lg leading-none tracking-tight select-none">
-                    ${idx + 1}
-                  </span>
-                  <button
-                    type="button"
-                    onclick="toggleSlot(${idx})"
-                    title="${g.enabled ? 'Tap to turn OFF' : 'Tap to turn ON'}"
-                    class="ffxii-toggle-pill ${toggleClass} min-h-[36px] px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wider uppercase ffxii-shadow cursor-pointer touch-manipulation"
-                  >
-                    ${g.enabled ? 'ON' : 'OFF'}
-                  </button>
-                </div>
-
-                <!-- Touch-Friendly Reorder & Remove Keycaps (36px x 36px minimum tap targets) -->
-                <div class="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onclick="moveSlot(${idx}, -1)"
-                    ${idx === 0 ? 'disabled' : ''}
-                    aria-label="Move Slot Up"
-                    title="Move Slot Up"
-                    class="ffxii-keycap w-9 h-9 rounded-full flex items-center justify-center text-[#f3f6f9] disabled:opacity-25 disabled:pointer-events-none cursor-pointer touch-manipulation"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M5 15l7-7 7 7" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    onclick="moveSlot(${idx}, 1)"
-                    ${idx === gambits.length - 1 ? 'disabled' : ''}
-                    aria-label="Move Slot Down"
-                    title="Move Slot Down"
-                    class="ffxii-keycap w-9 h-9 rounded-full flex items-center justify-center text-[#f3f6f9] disabled:opacity-25 disabled:pointer-events-none cursor-pointer touch-manipulation"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </button>
-                  <button
-                    type="button"
-                    onclick="deleteSlot(${idx})"
-                    aria-label="Remove Gambit Slot"
-                    title="Remove Gambit Slot"
-                    class="ffxii-keycap ffxii-keycap-danger w-9 h-9 rounded-full flex items-center justify-center text-rose-100 cursor-pointer touch-manipulation"
-                  >
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
-                    </svg>
-                  </button>
-                </div>
-              </div>
-
-              <!-- LEFT SEGMENT (Desktop ~62% / Mobile Tier 2): Slot Meta + Pop-Out Target & Condition Wells -->
-              <div class="gambit-left-segment ${capsuleTheme} px-3 sm:px-3.5 py-2 sm:py-1.5 flex items-center gap-2 sm:gap-2.5 relative">
-
-                <!-- Desktop-Only Embossed Slot Number & Raised ON/OFF Pill -->
-                <div class="gambit-desktop-meta items-center gap-2 shrink-0">
-                  <span class="${numTheme} w-6 text-right font-extrabold text-xl leading-none tracking-tight select-none">
-                    ${idx + 1}
-                  </span>
-
-                  <button
-                    type="button"
-                    onclick="toggleSlot(${idx})"
-                    title="${g.enabled ? 'Click to turn OFF' : 'Click to turn ON'}"
-                    class="ffxii-toggle-pill ${toggleClass} px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wider uppercase ffxii-shadow cursor-pointer"
-                  >
-                    ${g.enabled ? 'ON' : 'OFF'}
-                  </button>
-                </div>
-
-                <!-- Target & Condition Interactive Pill Dropdowns -->
-                <div class="flex-1 flex items-center gap-1.5 min-w-0 text-[14px] sm:text-[15px] font-medium text-[#f7f9fb]">
-                  <div class="ffxii-select-well shrink-0">
-                    <select
-                      aria-label="Target"
-                      onchange="updateSlotTarget(${idx}, this.value)"
-                      class="ffxii-select font-semibold text-[#ffffff] pl-3 py-1 sm:py-0.5 ffxii-shadow"
-                    >
-                      <option value="Ally" ${g.target === 'Ally' ? 'selected' : ''}>Ally</option>
-                      <option value="Foe" ${g.target === 'Foe' ? 'selected' : ''}>Foe</option>
-                      <option value="Self" ${g.target === 'Self' ? 'selected' : ''}>Self</option>
-                    </select>
-                    ${caretSvg}
-                  </div>
-
-                  <span class="font-bold text-[#f0f4f8] ffxii-shadow select-none">:</span>
-
-                  <div class="ffxii-select-well flex-1 min-w-0">
-                    <select
-                      aria-label="Condition"
-                      onchange="updateSlotCondition(${idx}, this.value)"
-                      class="ffxii-select truncate text-[#f7f9fb] pl-3 py-1 sm:py-0.5 ffxii-shadow"
-                    >
-                      ${conditions.map(c => `<option value="${c}" ${g.condition === c ? 'selected' : ''}>${c}</option>`).join('')}
-                    </select>
-                    ${caretSvg}
-                  </div>
-                </div>
-              </div>
-
-              <!-- RIGHT SEGMENT (Desktop ~38% / Mobile Tier 3): Triangle + Pop-Out Action Well -->
-              <div class="gambit-right-segment ${capsuleTheme} px-3 sm:px-3.5 py-2 sm:py-1.5 flex items-center gap-2">
-                <span class="text-xs sm:text-[11px] text-[#ffe8a3] ffxii-shadow select-none shrink-0" aria-hidden="true">▶</span>
-
-                <div class="ffxii-select-well flex-1 min-w-0">
-                  <select
-                    aria-label="Action"
-                    onchange="updateSlotAction(${idx}, this.value)"
-                    class="ffxii-select truncate text-[14px] sm:text-[15px] font-medium text-[#ffffff] pl-3 py-1 sm:py-0.5 ffxii-shadow"
-                  >
-                    ${Object.entries(ACTION_CATEGORIES).map(([cat, actions]) => `
-                      <optgroup label="${cat}">
-                        ${actions.map(act => `<option value="${act}" ${g.action === act ? 'selected' : ''}>${act}</option>`).join('')}
-                      </optgroup>
-                    `).join('')}
-                  </select>
-                  ${caretSvg}
-                </div>
-              </div>
-
-            </div>
-
-            <!-- Desktop-Only Raised Keycap Controls: Reorder (Up/Down) & Slot Removal (×) -->
-            <div class="gambit-desktop-actions items-center gap-1 shrink-0">
-              <div class="flex flex-col gap-1">
-                <button
-                  type="button"
-                  onclick="moveSlot(${idx}, -1)"
-                  ${idx === 0 ? 'disabled' : ''}
-                  aria-label="Move Slot Up"
-                  title="Move Slot Up"
-                  class="ffxii-keycap w-6 h-5 rounded-md flex items-center justify-center text-[#dce8f5] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
-                >
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 15l7-7 7 7" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  onclick="moveSlot(${idx}, 1)"
-                  ${idx === gambits.length - 1 ? 'disabled' : ''}
-                  aria-label="Move Slot Down"
-                  title="Move Slot Down"
-                  class="ffxii-keycap w-6 h-5 rounded-md flex items-center justify-center text-[#dce8f5] disabled:opacity-25 disabled:pointer-events-none cursor-pointer"
-                >
-                  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M19 9l-7 7-7-7" />
-                  </svg>
-                </button>
-              </div>
-
-              <button
-                type="button"
-                onclick="deleteSlot(${idx})"
-                aria-label="Remove Gambit Slot"
-                title="Remove Gambit Slot"
-                class="ffxii-keycap ffxii-keycap-danger w-7 h-9 rounded-lg flex items-center justify-center text-[#e2b8be] hover:text-rose-100 cursor-pointer"
-              >
-                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
-            </div>
-
-          </div>
-        `;
-      }).join('');
-    }
-
-    /* ========================================================================
-       STATE MUTATION HANDLERS
-       ======================================================================== */
-
-    /** Appends a new default Gambit slot if fewer than 12 slots exist. */
-    window.addSlot = function() {
-      if (gambits.length >= 12) return;
-      gambits.push({
-        enabled: true,
-        target: 'Foe',
-        condition: "party leader's target",
-        action: 'Attack'
-      });
-      renderGambitList();
-    };
-
-    /** Removes a Gambit slot at the specified zero-based index. */
-    window.deleteSlot = function(index) {
-      gambits.splice(index, 1);
-      renderGambitList();
-    };
-
-    /** Toggles a Gambit slot between ON (`enabled: true`) and OFF (`enabled: false`). */
-    window.toggleSlot = function(index) {
-      gambits[index].enabled = !gambits[index].enabled;
-      renderGambitList();
-    };
-
-    /** Swaps a Gambit slot with its adjacent neighbor (`direction`: -1 for up, +1 for down). */
-    window.moveSlot = function(index, direction) {
-      const newIndex = index + direction;
-      if (newIndex < 0 || newIndex >= gambits.length) return;
-      const temp = gambits[index];
-      gambits[index] = gambits[newIndex];
-      gambits[newIndex] = temp;
-      renderGambitList();
-    };
-
-    /** Updates a slot's Target and resets its Condition to the first valid option for that Target. */
-    window.updateSlotTarget = function(index, newTarget) {
-      gambits[index].target = newTarget;
-      gambits[index].condition = TARGET_CONDITIONS[newTarget][0];
-      renderGambitList();
-    };
-
-    /** Updates a slot's Condition string. */
-    window.updateSlotCondition = function(index, newCondition) {
-      gambits[index].condition = newCondition;
-      renderGambitList();
-    };
-
-    /** Updates a slot's Action string. */
-    window.updateSlotAction = function(index, newAction) {
-      gambits[index].action = newAction;
-      renderGambitList();
-    };
-
-    /* ========================================================================
-       RELIABLE DOM INITIALIZATION & TOOLBAR LISTENERS
-       ======================================================================== */
-    function initGambitsSystem() {
-      const addBtn = document.getElementById('btn-add-slot');
-      const clearBtn = document.getElementById('btn-clear-all');
-
-      if (addBtn) {
-        addBtn.addEventListener('click', window.addSlot);
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
       }
 
-      if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-          gambits = [];
-          renderGambitList();
+      function sanitizeGambits(rawList) {
+        if (!Array.isArray(rawList)) return null;
+        const sanitized = [];
+        for (let i = 0; i < Math.min(rawList.length, MAX_SLOTS); i++) {
+          const item = rawList[i];
+          if (!item || typeof item !== 'object') return null;
+          const target = VALID_TARGETS.includes(item.target) ? item.target : null;
+          if (!target) return null;
+          const allowedConditions = TARGET_CONDITIONS[target];
+          const condition = allowedConditions.includes(item.condition) ? item.condition : null;
+          if (!condition) return null;
+          const action = VALID_ACTIONS.has(item.action) ? item.action : null;
+          if (!action) return null;
+          sanitized.push({
+            enabled: Boolean(item.enabled),
+            target,
+            condition,
+            action
+          });
+        }
+        return sanitized;
+      }
+
+      function encodeSaveCode(list) {
+        const tuples = list.map(function (g) {
+          return [g.enabled ? 1 : 0, g.target, g.condition, g.action];
         });
+        const json = JSON.stringify(tuples);
+        const bytes = new TextEncoder().encode(json);
+        let binary = '';
+        for (let i = 0; i < bytes.length; i++) {
+          binary += String.fromCharCode(bytes[i]);
+        }
+        const b64url = btoa(binary)
+          .replace(/\+/g, '-')
+          .replace(/\//g, '_')
+          .replace(/=+$/, '');
+        return SAVE_CODE_PREFIX + b64url;
       }
 
-      // Render initial 4 default Gambit rows immediately
-      renderGambitList();
-    }
+      function decodeSaveCode(rawCode) {
+        if (typeof rawCode !== 'string') return null;
+        const trimmed = rawCode.trim();
+        if (!trimmed.startsWith(SAVE_CODE_PREFIX)) return null;
 
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', initGambitsSystem);
-    } else {
-      initGambitsSystem();
-    }
+        let b64 = trimmed
+          .slice(SAVE_CODE_PREFIX.length)
+          .replace(/-/g, '+')
+          .replace(/_/g, '/');
+        if (!b64 || !/^[A-Za-z0-9+/=]+$/.test(b64)) return null;
+        while (b64.length % 4 !== 0) {
+          b64 += '=';
+        }
+
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const json = new TextDecoder().decode(bytes);
+        const parsed = JSON.parse(json);
+        if (!Array.isArray(parsed)) return null;
+
+        const objects = [];
+        for (let i = 0; i < parsed.length; i++) {
+          const tuple = parsed[i];
+          if (!Array.isArray(tuple) || tuple.length !== 4) return null;
+          objects.push({
+            enabled: Boolean(tuple[0]),
+            target: tuple[1],
+            condition: tuple[2],
+            action: tuple[3]
+          });
+        }
+        return sanitizeGambits(objects);
+      }
+
+      function saveToLocalStorage(list) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+        } catch (err) {
+          // Ignore storage quota or private browsing errors
+        }
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const stored = localStorage.getItem(STORAGE_KEY);
+          if (stored === null) {
+            return DEFAULT_GAMBITS.map(function (d) { return Object.assign({}, d); });
+          }
+          const parsed = JSON.parse(stored);
+          const sanitized = sanitizeGambits(parsed);
+          return sanitized !== null
+            ? sanitized
+            : DEFAULT_GAMBITS.map(function (d) { return Object.assign({}, d); });
+        } catch (err) {
+          return DEFAULT_GAMBITS.map(function (d) { return Object.assign({}, d); });
+        }
+      }
+
+      let gambits = loadFromLocalStorage();
+
+      /* ----------------------------------------------------------------------
+         4. DECLARATIVE RENDERER
+         ---------------------------------------------------------------------- */
+      function renderGambitList() {
+        saveToLocalStorage(gambits);
+
+        const listEl = document.getElementById('gambit-list');
+        const emptyEl = document.getElementById('empty-state');
+        const addBtn = document.getElementById('btn-add-slot');
+
+        if (addBtn) {
+          addBtn.disabled = gambits.length >= MAX_SLOTS;
+        }
+
+        if (!listEl || !emptyEl) return;
+
+        if (gambits.length === 0) {
+          listEl.innerHTML = '';
+          emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        emptyEl.classList.add('hidden');
+
+        const caretHtml = '<span class="ffxii-caret" aria-hidden="true">&#9662;</span>';
+
+        const handPointerSvg =
+          '<svg viewBox="0 0 36 24" class="w-7 h-5 drop-shadow-[0_2px_2px_rgba(0,0,0,0.95)]">' +
+            '<path d="M2 10 L17 10 L17 6 C17 4.5 19.5 4.5 19.5 6 L19.5 9 L26 9 C27.5 9 27.5 11.2 26 11.2 L20 11.2 L20 12.2 L28 12.2 C29.5 12.2 29.5 14.4 28 14.4 L20 14.4 L20 15.4 L26.5 15.4 C28 15.4 28 17.6 26.5 17.6 L19.5 17.6 L19.5 18.6 L24 18.6 C25.5 18.6 25.5 20.6 24 20.6 L11 20.6 C8 20.6 6 18.5 6 15.5 L6 13 L2 13 Z" fill="#ffffff" stroke="#11161d" stroke-width="1.6" stroke-linejoin="round" />' +
+            '<path d="M5 9.5 L5 13.5" stroke="#53687e" stroke-width="1.5" stroke-linecap="round" />' +
+          '</svg>';
+
+        const htmlRows = gambits.map(function (g, idx) {
+          const isFoe = g.target === 'Foe';
+          const capsuleClass = isFoe ? 'capsule-foe' : 'capsule-ally';
+          const numClass = isFoe ? 'slot-num-foe' : 'slot-num-ally';
+          const toggleClass = g.enabled ? 'ffxii-toggle-on' : 'ffxii-toggle-off';
+          const rowDimClass = g.enabled ? '' : 'gambit-row-off';
+          const conditions = TARGET_CONDITIONS[g.target] || TARGET_CONDITIONS.Foe;
+
+          const conditionOptionsHtml = conditions.map(function (cond) {
+            const selectedAttr = g.condition === cond ? 'selected' : '';
+            return '<option value="' + escapeHtml(cond) + '" ' + selectedAttr + '>' + escapeHtml(cond) + '</option>';
+          }).join('');
+
+          const actionGroupsHtml = Object.entries(ACTION_CATEGORIES).map(function (entry) {
+            const category = entry[0];
+            const actions = entry[1];
+            const optionsHtml = actions.map(function (act) {
+              const selectedAttr = g.action === act ? 'selected' : '';
+              return '<option value="' + escapeHtml(act) + '" ' + selectedAttr + '>' + escapeHtml(act) + '</option>';
+            }).join('');
+            return '<optgroup label="' + escapeHtml(category) + '">' + optionsHtml + '</optgroup>';
+          }).join('');
+
+          return (
+            '<div class="gambit-row-wrapper ' + rowDimClass + ' relative flex items-center gap-2 sm:pl-9">' +
+              /* Desktop Floating Gloved-Hand Pointer */
+              '<div class="ffxii-hand-cursor absolute left-0 items-center justify-center w-8 pointer-events-none" aria-hidden="true">' +
+                handPointerSvg +
+              '</div>' +
+
+              /* Glossy Split Capsule Shell */
+              '<div class="gambit-capsule-shell flex-1 flex items-stretch min-w-0">' +
+
+                /* Mobile Top Bar (< 720px): Slot #, ON/OFF Pill, and Touch Keycaps */
+                '<div class="gambit-mobile-topbar ' + capsuleClass + ' items-center justify-between px-3 py-2 rounded-t-2xl">' +
+                  '<div class="flex items-center gap-2.5">' +
+                    '<span class="' + numClass + ' w-6 text-right font-extrabold text-xl leading-none select-none">' +
+                      (idx + 1) +
+                    '</span>' +
+                    '<button type="button" data-action="toggle" data-index="' + idx + '" ' +
+                      'class="ffxii-toggle-pill ' + toggleClass + ' min-h-[36px] px-3.5 py-1 rounded-full text-xs font-extrabold tracking-wider uppercase ffxii-shadow cursor-pointer touch-manipulation">' +
+                      (g.enabled ? 'ON' : 'OFF') +
+                    '</button>' +
+                  '</div>' +
+
+                  '<div class="flex items-center gap-1.5">' +
+                    '<button type="button" data-action="move-up" data-index="' + idx + '" ' + (idx === 0 ? 'disabled' : '') + ' ' +
+                      'aria-label="Move Slot Up" class="ffxii-keycap w-9 h-9 rounded-lg flex items-center justify-center text-[#dce8f5] disabled:opacity-30 disabled:pointer-events-none cursor-pointer touch-manipulation">' +
+                      '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M5 15l7-7 7 7" /></svg>' +
+                    '</button>' +
+                    '<button type="button" data-action="move-down" data-index="' + idx + '" ' + (idx === gambits.length - 1 ? 'disabled' : '') + ' ' +
+                      'aria-label="Move Slot Down" class="ffxii-keycap w-9 h-9 rounded-lg flex items-center justify-center text-[#dce8f5] disabled:opacity-30 disabled:pointer-events-none cursor-pointer touch-manipulation">' +
+                      '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M19 9l-7 7-7-7" /></svg>' +
+                    '</button>' +
+                    '<button type="button" data-action="delete" data-index="' + idx + '" ' +
+                      'aria-label="Delete Slot" class="ffxii-keycap ffxii-keycap-danger w-9 h-9 rounded-lg flex items-center justify-center text-[#e2b8be] hover:text-rose-100 cursor-pointer touch-manipulation">' +
+                      '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" /></svg>' +
+                    '</button>' +
+                  '</div>' +
+                '</div>' +
+
+                /* Left Segment: Slot #, ON/OFF Pill (Desktop), Target : Condition */
+                '<div class="gambit-left-segment ' + capsuleClass + ' px-3 sm:px-3.5 py-2 sm:py-1.5 flex items-center gap-2 min-w-0">' +
+                  '<div class="gambit-desktop-meta items-center gap-2 shrink-0">' +
+                    '<span class="' + numClass + ' w-6 text-right font-extrabold text-xl leading-none tracking-tight select-none">' +
+                      (idx + 1) +
+                    '</span>' +
+                    '<button type="button" data-action="toggle" data-index="' + idx + '" ' +
+                      'class="ffxii-toggle-pill ' + toggleClass + ' px-2.5 py-0.5 rounded-full text-[11px] font-extrabold tracking-wider uppercase ffxii-shadow cursor-pointer">' +
+                      (g.enabled ? 'ON' : 'OFF') +
+                    '</button>' +
+                  '</div>' +
+
+                  '<div class="flex-1 flex items-center gap-1.5 min-w-0 text-[14px] sm:text-[15px] font-medium text-[#f7f9fb]">' +
+                    '<div class="ffxii-select-well shrink-0">' +
+                      '<select aria-label="Target" data-field="target" data-index="' + idx + '" ' +
+                        'class="ffxii-select font-semibold text-[#ffffff] pl-3 py-1 sm:py-0.5 ffxii-shadow">' +
+                        '<option value="Ally" ' + (g.target === 'Ally' ? 'selected' : '') + '>Ally</option>' +
+                        '<option value="Foe" ' + (g.target === 'Foe' ? 'selected' : '') + '>Foe</option>' +
+                        '<option value="Self" ' + (g.target === 'Self' ? 'selected' : '') + '>Self</option>' +
+                      '</select>' +
+                      caretHtml +
+                    '</div>' +
+
+                    '<span class="font-bold text-[#f0f4f8] ffxii-shadow select-none">:</span>' +
+
+                    '<div class="ffxii-select-well flex-1 min-w-0">' +
+                      '<select aria-label="Condition" data-field="condition" data-index="' + idx + '" ' +
+                        'class="ffxii-select truncate text-[#f7f9fb] pl-3 py-1 sm:py-0.5 ffxii-shadow">' +
+                        conditionOptionsHtml +
+                      '</select>' +
+                      caretHtml +
+                    '</div>' +
+                  '</div>' +
+                '</div>' +
+
+                /* Right Segment: Triangle + Action Dropdown */
+                '<div class="gambit-right-segment ' + capsuleClass + ' px-3 sm:px-3.5 py-2 sm:py-1.5 flex items-center gap-2">' +
+                  '<span class="text-xs sm:text-[11px] text-[#ffe8a3] ffxii-shadow select-none shrink-0" aria-hidden="true">&#9654;</span>' +
+                  '<div class="ffxii-select-well flex-1 min-w-0">' +
+                    '<select aria-label="Action" data-field="action" data-index="' + idx + '" ' +
+                      'class="ffxii-select truncate text-[14px] sm:text-[15px] font-medium text-[#ffffff] pl-3 py-1 sm:py-0.5 ffxii-shadow">' +
+                      actionGroupsHtml +
+                    '</select>' +
+                    caretHtml +
+                  '</div>' +
+                '</div>' +
+
+              '</div>' +
+
+              /* Desktop Reorder & Delete Keycaps */
+              '<div class="gambit-desktop-actions items-center gap-1 shrink-0">' +
+                '<div class="flex flex-col gap-1">' +
+                  '<button type="button" data-action="move-up" data-index="' + idx + '" ' + (idx === 0 ? 'disabled' : '') + ' ' +
+                    'aria-label="Move Slot Up" class="ffxii-keycap w-6 h-5 rounded-md flex items-center justify-center text-[#dce8f5] disabled:opacity-25 disabled:pointer-events-none cursor-pointer">' +
+                    '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M5 15l7-7 7 7" /></svg>' +
+                  '</button>' +
+                  '<button type="button" data-action="move-down" data-index="' + idx + '" ' + (idx === gambits.length - 1 ? 'disabled' : '') + ' ' +
+                    'aria-label="Move Slot Down" class="ffxii-keycap w-6 h-5 rounded-md flex items-center justify-center text-[#dce8f5] disabled:opacity-25 disabled:pointer-events-none cursor-pointer">' +
+                    '<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" d="M19 9l-7 7-7-7" /></svg>' +
+                  '</button>' +
+                '</div>' +
+                '<button type="button" data-action="delete" data-index="' + idx + '" ' +
+                  'aria-label="Delete Slot" class="ffxii-keycap ffxii-keycap-danger w-7 h-9 rounded-lg flex items-center justify-center text-[#e2b8be] hover:text-rose-100 cursor-pointer">' +
+                  '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.6" d="M6 18L18 6M6 6l12 12" /></svg>' +
+                '</button>' +
+              '</div>' +
+
+            '</div>'
+          );
+        });
+
+        listEl.innerHTML = htmlRows.join('');
+      }
+
+      /* ----------------------------------------------------------------------
+         5. STATE MUTATION HELPERS
+         ---------------------------------------------------------------------- */
+      function addSlot() {
+        if (gambits.length >= MAX_SLOTS) return;
+        gambits.push({
+          enabled: true,
+          target: 'Foe',
+          condition: "party leader's target",
+          action: 'Attack'
+        });
+        renderGambitList();
+      }
+
+      function clearAllSlots() {
+        gambits = [];
+        renderGambitList();
+      }
+
+      function handleListClick(event) {
+        const btn = event.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.getAttribute('data-action');
+        const idx = Number(btn.getAttribute('data-index'));
+        if (Number.isNaN(idx) || idx < 0 || idx >= gambits.length) return;
+
+        if (action === 'toggle') {
+          gambits[idx].enabled = !gambits[idx].enabled;
+          renderGambitList();
+        } else if (action === 'move-up' && idx > 0) {
+          const temp = gambits[idx];
+          gambits[idx] = gambits[idx - 1];
+          gambits[idx - 1] = temp;
+          renderGambitList();
+        } else if (action === 'move-down' && idx < gambits.length - 1) {
+          const temp = gambits[idx];
+          gambits[idx] = gambits[idx + 1];
+          gambits[idx + 1] = temp;
+          renderGambitList();
+        } else if (action === 'delete') {
+          gambits.splice(idx, 1);
+          renderGambitList();
+        }
+      }
+
+      function handleListChange(event) {
+        const select = event.target.closest('select[data-field]');
+        if (!select) return;
+        const field = select.getAttribute('data-field');
+        const idx = Number(select.getAttribute('data-index'));
+        if (Number.isNaN(idx) || idx < 0 || idx >= gambits.length) return;
+
+        const val = select.value;
+        if (field === 'target' && TARGET_CONDITIONS[val]) {
+          gambits[idx].target = val;
+          gambits[idx].condition = TARGET_CONDITIONS[val][0];
+          renderGambitList();
+        } else if (field === 'condition') {
+          gambits[idx].condition = val;
+          renderGambitList();
+        } else if (field === 'action') {
+          gambits[idx].action = val;
+          renderGambitList();
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         6. SAVE CODE MODAL CONTROLLER
+         ---------------------------------------------------------------------- */
+      function openSaveModal() {
+        const modal = document.getElementById('save-code-modal');
+        const exportInput = document.getElementById('export-code-input');
+        const importInput = document.getElementById('import-code-input');
+        const copyFeedback = document.getElementById('copy-feedback');
+        const loadFeedback = document.getElementById('load-feedback');
+
+        if (!modal || !exportInput) return;
+
+        exportInput.value = encodeSaveCode(gambits);
+        if (importInput) importInput.value = '';
+        if (copyFeedback) copyFeedback.textContent = '';
+        if (loadFeedback) loadFeedback.textContent = '';
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeSaveModal() {
+        const modal = document.getElementById('save-code-modal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function copySaveCode() {
+        const exportInput = document.getElementById('export-code-input');
+        const copyFeedback = document.getElementById('copy-feedback');
+        if (!exportInput) return;
+
+        exportInput.focus();
+        exportInput.select();
+        exportInput.setSelectionRange(0, exportInput.value.length);
+
+        let copied = false;
+        try {
+          copied = document.execCommand('copy');
+        } catch (err) {
+          copied = false;
+        }
+
+        if (copyFeedback) {
+          copyFeedback.textContent = copied
+            ? 'Save code copied to clipboard!'
+            : 'Code selected — press Ctrl+C / Copy to share.';
+        }
+      }
+
+      function loadFriendSaveCode() {
+        const importInput = document.getElementById('import-code-input');
+        const loadFeedback = document.getElementById('load-feedback');
+        if (!importInput || !loadFeedback) return;
+
+        try {
+          const decoded = decodeSaveCode(importInput.value);
+          if (decoded === null) {
+            loadFeedback.className = 'text-xs text-rose-300 min-h-[1rem] ffxii-shadow';
+            loadFeedback.textContent = 'Invalid Save Code. Paste a valid GMB1: string.';
+            return;
+          }
+
+          gambits = decoded;
+          renderGambitList();
+          closeSaveModal();
+        } catch (err) {
+          loadFeedback.className = 'text-xs text-rose-300 min-h-[1rem] ffxii-shadow';
+          loadFeedback.textContent = 'Unable to decode Save Code. Check that the entire code was copied.';
+        }
+      }
+
+      /* ----------------------------------------------------------------------
+         7. INITIALIZATION
+         ---------------------------------------------------------------------- */
+      function init() {
+        const listEl = document.getElementById('gambit-list');
+        const addBtn = document.getElementById('btn-add-slot');
+        const emptyAddBtn = document.getElementById('btn-empty-add');
+        const clearBtn = document.getElementById('btn-clear-all');
+        const saveBtn = document.getElementById('btn-save-code');
+        const closeModalBtn = document.getElementById('btn-close-modal');
+        const modalBackdrop = document.getElementById('save-code-modal');
+        const copyBtn = document.getElementById('btn-copy-code');
+        const loadBtn = document.getElementById('btn-load-code');
+
+        if (listEl) {
+          listEl.addEventListener('click', handleListClick);
+          listEl.addEventListener('change', handleListChange);
+        }
+        if (addBtn) addBtn.addEventListener('click', addSlot);
+        if (emptyAddBtn) emptyAddBtn.addEventListener('click', addSlot);
+        if (clearBtn) clearBtn.addEventListener('click', clearAllSlots);
+        if (saveBtn) saveBtn.addEventListener('click', openSaveModal);
+        if (closeModalBtn) closeModalBtn.addEventListener('click', closeSaveModal);
+        if (copyBtn) copyBtn.addEventListener('click', copySaveCode);
+        if (loadBtn) loadBtn.addEventListener('click', loadFriendSaveCode);
+
+        if (modalBackdrop) {
+          modalBackdrop.addEventListener('click', function (e) {
+            if (e.target === modalBackdrop) {
+              closeSaveModal();
+            }
+          });
+        }
+
+        document.addEventListener('keydown', function (e) {
+          if (e.key === 'Escape') {
+            closeSaveModal();
+          }
+        });
+
+        renderGambitList();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
   </script>
 </body>
 </html>
